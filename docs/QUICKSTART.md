@@ -2,7 +2,7 @@
 
 This is the fastest path from a fresh clone to a fully-working local instance, including a working Telegram bot delivering real alerts to your phone.
 
-If you want to deploy to production: the application is fully Docker-Composed (`infra/docker-compose.yml` with a `prod` profile, Caddy auto-TLS, multi-arch GHCR images built by [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). The submission README has a "Why there's no live deployment" section that explains the host-selection trade-offs encountered.
+If you want to deploy to production: the application is fully Docker-Composed (`infra/docker-compose.yml` with a `prod` profile, Caddy auto-TLS, two `Dockerfile`s for `web` and `worker`). The submission README has a "Why there's no live deployment" section that explains the host-selection trade-offs encountered.
 
 ---
 

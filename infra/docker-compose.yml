@@ -1,12 +1,16 @@
-# Local dev stack. The same compose file is used in production on the
-# Oracle Cloud Free Tier VM, swapping image tags for built ones.
+# Local dev stack + production prod-profile.
 #
-# Usage (local dev):
+# Local dev (just bring up DB + queue; run the apps with pnpm):
 #   cp .env.example .env
 #   docker compose -f infra/docker-compose.yml --env-file .env up -d postgres redis
 #   pnpm db:migrate
 #   pnpm dev:web   # in one terminal
 #   pnpm dev:worker # in another
+#
+# Production (single VM, all containers built locally on the box):
+#   cp .env.example .env  # fill in TELEGRAM_*, PUBLIC_BASE_URL, PUBLIC_HOSTNAME, etc.
+#   docker compose -f infra/docker-compose.yml --env-file .env --profile prod up -d --build
+#   # Caddy auto-issues TLS via Let's Encrypt on first request.
 
 services:
   postgres:
@@ -39,11 +43,14 @@ services:
       timeout: 3s
       retries: 10
 
-  # Production-only: web + worker run as built containers.
-  # In local dev we run them with `pnpm dev:*` against postgres/redis above.
+  # Production-only: web + worker are built from the repo on the deploy host.
+  # In local dev we run them via `pnpm dev:*` against postgres/redis above
+  # and leave the `prod` profile inactive.
   web:
     profiles: ['prod']
-    image: ghcr.io/${GITHUB_REPOSITORY:-kansha/quakes}-web:latest
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
     restart: unless-stopped
     depends_on:
       postgres: { condition: service_healthy }
@@ -60,7 +67,9 @@ services:
 
   worker:
     profiles: ['prod']
-    image: ghcr.io/${GITHUB_REPOSITORY:-kansha/quakes}-worker:latest
+    build:
+      context: ..
+      dockerfile: apps/worker/Dockerfile
     restart: unless-stopped
     depends_on:
       postgres: { condition: service_healthy }

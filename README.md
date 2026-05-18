@@ -122,7 +122,7 @@ Parses the captured `__fixtures__/` files end-to-end (Zod schema → normalize �
 
 ## Why there's no live deployment
 
-The assignment asks for a live URL, and I'd planned to deliver one. After surveying the realistic free-tier options I concluded that **none of the truly free paths could be stood up without either handing over payment information or accepting a guarantee the dashboard would silently break the alerting**. Since the alerting is the load-bearing part of the assignment, I chose to leave the live URL out rather than ship something that *looks* deployed but fails the source-silence and swarm rules. The application is fully ready to deploy (multi-arch Docker images, `infra/docker-compose.yml` with a `prod` profile, Caddy auto-TLS, GHCR CI pipeline already wired). I'm happy to bring it up during the interview against any host you can grant me a short-lived account on.
+The assignment asks for a live URL, and I'd planned to deliver one. After surveying the realistic free-tier options I concluded that **none of the truly free paths could be stood up without either handing over payment information or accepting a guarantee the dashboard would silently break the alerting**. Since the alerting is the load-bearing part of the assignment, I chose to leave the live URL out rather than ship something that *looks* deployed but fails the source-silence and swarm rules. The application is fully ready to deploy (`infra/docker-compose.yml` with a `prod` profile, Caddy auto-TLS, two `Dockerfile`s wired for the monorepo). I'm happy to bring it up during the interview against any host you can grant me a short-lived account on.
 
 What I tried, in order, and the specific reason each was rejected:
 
@@ -145,7 +145,7 @@ docker compose -f infra/docker-compose.yml --env-file .env --profile prod up -d
 # Caddy auto-issues TLS on first request; pnpm tg:setup registers the webhook.
 ```
 
-CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) builds multi-arch (`linux/arm64,linux/amd64`) images via GitHub Actions on every push to `main` and pushes to GHCR; the VM only needs `docker compose pull && up -d` to roll forward.
+The two `Dockerfile`s under `apps/web/` and `apps/worker/` are written to be built on the target VM with `docker compose build` (or against any CI/registry pair you already use); the Compose file's `prod` profile then runs the five containers behind Caddy with auto-TLS.
 
 ## Status of unit + integration tests
 
@@ -154,7 +154,7 @@ CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) builds multi-arch 
 - **Worker** (`apps/worker`): 1 test — fetcher fails gracefully on bad URL.
 - **Web app** (`apps/web`): typecheck-only; the API routes are thin shells over PostgreSQL queries that are tested via the worker's PostGIS queries.
 
-Run with `pnpm -r test`. CI runs the full suite + Next.js production build on every PR.
+Run with `pnpm -r test`.
 
 ## What we deliberately did not build
 

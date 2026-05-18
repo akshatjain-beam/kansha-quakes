@@ -75,7 +75,7 @@ Production runs as **5 containers on 1 VM**, orchestrated by a single Compose fi
 
 Web and worker share `DATABASE_URL` and `REDIS_URL`; only the web container holds `TELEGRAM_WEBHOOK_SECRET` (it's the only ingress for Telegram updates), and only the worker holds `TELEGRAM_BOT_TOKEN` outbound (the web also holds it for replying to bot commands inside the webhook handler — both use the same token, but the worker's outbound dispatch and the web's inbound webhook are wholly separate code paths). Caddy auto-issues TLS via Let's Encrypt on first request to the configured `PUBLIC_HOSTNAME`.
 
-CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) builds multi-arch images (`linux/amd64,linux/arm64`) on every push to `main` and pushes them to GHCR. The VM only needs `git pull && docker compose pull && docker compose up -d` to roll forward.
+Deployment path: `git pull && docker compose -f infra/docker-compose.yml --env-file .env --profile prod up -d --build`. The `Dockerfile`s are written to be built on the target VM (or in any CI pipeline you bolt on later) — there's no hard dependency on a particular registry.
 
 ## Operating the bot in dev vs prod
 
