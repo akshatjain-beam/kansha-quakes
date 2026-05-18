@@ -1,0 +1,25 @@
+# Caddy auto-issues Let's Encrypt certificates. Replace the host
+# with your DuckDNS subdomain on deploy.
+{$PUBLIC_HOSTNAME:kansha-quakes.duckdns.org} {
+    encode gzip zstd
+
+    # Telegram webhook gets a small max body. Enforced before reverse_proxy
+    # so a misbehaving sender cannot exhaust the upstream.
+    @tg path /api/telegram/webhook
+    handle @tg {
+        request_body {
+            max_size 1MB
+        }
+        reverse_proxy web:3000
+    }
+
+    # Everything else.
+    handle {
+        reverse_proxy web:3000
+    }
+
+    log {
+        output stdout
+        format json
+    }
+}

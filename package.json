@@ -1,0 +1,29 @@
+{
+  "name": "kansha-quakes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Earthquake monitoring + alerting system (Kansha Care founding-engineer assignment)",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.22.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev:web": "pnpm --filter @kansha/web dev",
+    "dev:worker": "pnpm --filter @kansha/worker dev",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @kansha/db migrate",
+    "db:generate": "pnpm --filter @kansha/db generate",
+    "tg:setup": "pnpm --filter @kansha/worker tg:setup",
+    "tg:poll": "pnpm --filter @kansha/worker tg:poll",
+    "tg:test": "pnpm --filter @kansha/worker tg:test"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@types/node": "^22.9.0",
+    "vitest": "^2.1.5",
+    "prettier": "^3.3.3"
+  }
+}

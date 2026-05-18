@@ -1,0 +1,39 @@
+{
+  "name": "@kansha/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kansha/db": "workspace:*",
+    "@kansha/shared": "workspace:*",
+    "@kansha/telegram": "workspace:*",
+    "@tanstack/react-query": "^5.62.0",
+    "drizzle-orm": "^0.36.4",
+    "grammy": "^1.30.0",
+    "lucide-react": "^1.16.0",
+    "maplibre-gl": "^4.7.1",
+    "next": "^15.1.6",
+    "pino": "^9.5.0",
+    "postgres": "^3.4.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  }
+}

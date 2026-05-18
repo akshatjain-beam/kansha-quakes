@@ -1,0 +1,46 @@
+node_modules
+.next
+dist
+build
+coverage
+.turbo
+.pnpm-store
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+logs/
+pids/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode
+.idea
+.cursor/
+
+# scratch / runtime
+.tmp/
+*.pid
+
+# fixtures (large)
+__fixtures__/*.geojson.bak
+
+# docker volumes (created by Compose at runtime)
+postgres-data/
+redis-data/
+caddy-data/
+caddy-config/
+
+# --- Submission-private docs (kept locally, not pushed) ---
+# These are useful internal references but excluded from the submitted repo
+# at the candidate's discretion.
+docs/DECISIONS.md
+docs/DEPLOY.md

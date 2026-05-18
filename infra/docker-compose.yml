@@ -1,0 +1,95 @@
+# Local dev stack. The same compose file is used in production on the
+# Oracle Cloud Free Tier VM, swapping image tags for built ones.
+#
+# Usage (local dev):
+#   cp .env.example .env
+#   docker compose -f infra/docker-compose.yml --env-file .env up -d postgres redis
+#   pnpm db:migrate
+#   pnpm dev:web   # in one terminal
+#   pnpm dev:worker # in another
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kansha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local}
+      POSTGRES_DB: ${POSTGRES_DB:-kansha}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-kansha} -d ${POSTGRES_DB:-kansha}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Production-only: web + worker run as built containers.
+  # In local dev we run them with `pnpm dev:*` against postgres/redis above.
+  web:
+    profiles: ['prod']
+    image: ghcr.io/${GITHUB_REPOSITORY:-kansha/quakes}-web:latest
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      NODE_ENV: production
+    expose:
+      - '3000'
+
+  worker:
+    profiles: ['prod']
+    image: ghcr.io/${GITHUB_REPOSITORY:-kansha/quakes}-worker:latest
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      USGS_USER_AGENT: ${USGS_USER_AGENT}
+      SUMMARY_DEFAULT_HOUR_UTC: ${SUMMARY_DEFAULT_HOUR_UTC:-9}
+      NODE_ENV: production
+
+  caddy:
+    profiles: ['prod']
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:
